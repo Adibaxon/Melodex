@@ -23,9 +23,7 @@
             '0%':   { opacity: '0', transform: 'translateY(14px)' },
             '100%': { opacity: '1', transform: 'translateY(0)' },
           },
-          spin: {
-            to: { transform: 'rotate(360deg)' }
-          }
+          spin: { to: { transform: 'rotate(360deg)' } }
         },
         animation: {
           fadeUp: 'fadeUp 0.35s ease both',
@@ -37,8 +35,7 @@
 </script>
 
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
-
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous"/>
 
 <style>
   body { font-family: 'DM Sans', sans-serif; }
@@ -70,452 +67,653 @@
 
   .btn-loading .lbl { display:none; }
   .btn-loading .ldg { display:inline-flex !important; }
+
+  .dashboard-page { display:none; }
+  .dashboard-page.active { display:flex; animation: fadeUpAnim 0.4s ease both; }
+
+  .sidebar-item { transition: all 0.2s; border-radius: 12px; }
+  .sidebar-item:hover { background: rgba(34,197,94,0.1); }
+  .sidebar-item.active-nav { background: rgba(239,68,68,0.15); color: #ef4444; }
+  .sidebar-item.active-nav svg, .sidebar-item.active-nav i { color: #ef4444; }
+
+  .welcome-banner {
+    background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 40%, #4c1d95 100%);
+    position: relative;
+    overflow: hidden;
+  }
+  .welcome-banner::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -20px;
+    width: 200px; height: 200px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 50%;
+  }
+  .welcome-banner::after {
+    content: '';
+    position: absolute;
+    bottom: -30px; right: 120px;
+    width: 140px; height: 140px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 50%;
+  }
+
+  .dark .dash-bg { background: #0f0f0f; color: #f0f0f0; }
+  .light .dash-bg { background: #f4f6f9; color: #0d0d0d; }
+  .dark .dash-sidebar { background: #161616; border-color: #2a2a2a; }
+  .light .dash-sidebar { background: #ffffff; border-color: #e2e6ea; }
+  .dark .dash-card { background: #1a1a1a; border-color: #2a2a2a; }
+  .light .dash-card { background: #ffffff; border-color: #e2e6ea; }
+
+  .profile-dropdown { display:none; }
+  .profile-dropdown.open { display:block; }
+
+  .avatar-circle {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    color: white;
+    cursor: pointer;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+  .avatar-circle:hover { transform: scale(1.05); box-shadow: 0 0 0 3px rgba(34,197,94,0.3); }
+
+  .social-icon {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+  .social-icon:hover { transform: translateY(-2px); }
+
+  .main-content::-webkit-scrollbar { width: 4px; }
+  .main-content::-webkit-scrollbar-track { background: transparent; }
+  .main-content::-webkit-scrollbar-thumb { background: #2a2a2a; border-radius: 4px; }
 </style>
 </head>
 
-<body class="min-h-screen flex items-center justify-center px-4 py-8
-             bg-[#0d0d0d] dark:bg-[#0d0d0d] text-[#f0f0f0]
-             transition-colors duration-300
-             [&.light]:bg-[#f4f6f9] [&.light]:text-[#0d0d0d]">
+<body class="min-h-screen dark" id="mainBody">
 
-<div class="fixed inset-0 pointer-events-none z-0
-            bg-[radial-gradient(ellipse_60%_50%_at_20%_20%,rgba(34,197,94,.05)_0%,transparent_60%),radial-gradient(ellipse_50%_40%_at_80%_80%,rgba(34,197,94,.03)_0%,transparent_60%)]"></div>
+<div id="authWrapper" class="min-h-screen flex items-center justify-center px-4 py-8
+     bg-[#0d0d0d] text-[#f0f0f0] transition-colors duration-300
+     [&.light]:bg-[#f4f6f9] [&.light]:text-[#0d0d0d]">
 
-<button id="themeBtn" onclick="toggleTheme()"
-  class="fixed top-4 right-4 z-50 w-11 h-11 rounded-full flex items-center justify-center
-         border transition-all duration-200 hover:scale-110
-         bg-[#1e1e1e] border-[#2a2a2a] text-[#f0f0f0]
-         [.light_&]:bg-[#e2e6ea] [.light_&]:border-[#d0d5dd] [.light_&]:text-[#0d0d0d]"
-  title="Toggle theme">
-  <i class="fa-solid fa-moon text-base" id="themeIcon"></i>
-</button>
+  <div class="fixed inset-0 pointer-events-none z-0
+              bg-[radial-gradient(ellipse_60%_50%_at_20%_20%,rgba(34,197,94,.05)_0%,transparent_60%),radial-gradient(ellipse_50%_40%_at_80%_80%,rgba(34,197,94,.03)_0%,transparent_60%)]"></div>
 
-<div class="page active w-full max-w-[420px] relative z-10" id="page-signup">
-  <div class="card-glow relative rounded-2xl border p-9
-               bg-[#161616] border-[#2a2a2a] shadow-[0_8px_40px_rgba(0,0,0,.6)]
-               [.light_&]:bg-white [.light_&]:border-[#e2e6ea] [.light_&]:shadow-[0_4px_24px_rgba(0,0,0,.10)]">
+  <button id="themeBtn" onclick="toggleTheme()"
+    class="fixed top-4 right-4 z-50 w-11 h-11 rounded-full flex items-center justify-center
+           border transition-all duration-200 hover:scale-110
+           bg-[#1e1e1e] border-[#2a2a2a] text-[#f0f0f0]
+           [.light_&]:bg-[#e2e6ea] [.light_&]:border-[#d0d5dd] [.light_&]:text-[#0d0d0d]"
+    title="Toggle theme">
+    <i class="fa-solid fa-moon text-base" id="themeIcon"></i>
+  </button>
 
-    <div class="flex items-center gap-2.5 mb-6">
-      <div class="w-9 h-9 rounded-xl bg-green-500 flex items-center justify-center">
-        <i class="fa-solid fa-music text-white text-sm"></i>
-      </div>
-      <span class="font-syne font-bold text-lg">Melodix</span>
-    </div>
+  <div class="page active w-full max-w-[420px] relative z-10" id="page-signup">
+    <div class="card-glow relative rounded-2xl border p-9
+                 bg-[#161616] border-[#2a2a2a] shadow-[0_8px_40px_rgba(0,0,0,.6)]
+                 [.light_&]:bg-white [.light_&]:border-[#e2e6ea] [.light_&]:shadow-[0_4px_24px_rgba(0,0,0,.10)]">
 
-    <h2 class="font-syne font-bold text-2xl mb-1">Sign up</h2>
-    <p class="text-sm text-[#6b6b6b] mb-6 leading-relaxed">
-      To upload music and images you must agree to our
-      <a href="#" class="text-green-500 hover:underline">terms</a> and
-      <a href="#" class="text-green-500 hover:underline">privacy policy</a>.
-    </p>
-
-    <div class="mb-4">
-      <label class="block text-[11px] uppercase tracking-wide text-[#6b6b6b] mb-1.5 font-medium">Full Name</label>
-      <div class="relative">
-        <i class="fa-regular fa-user absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6b6b6b] text-sm pointer-events-none"></i>
-        <input id="su-name" type="text" placeholder="Enter your name"
-          class="w-full bg-[#111] border border-[#2a2a2a] rounded-xl py-3 pl-10 pr-3.5
-                 text-sm text-[#f0f0f0] placeholder-[#3a3a3a] outline-none
-                 focus:border-green-500/50 focus:ring-2 focus:ring-green-500/10
-                 transition [.light_&]:bg-[#f8f9fa] [.light_&]:border-[#e2e6ea] [.light_&]:text-[#0d0d0d] [.light_&]:placeholder-[#c0c8d0]">
-      </div>
-      <div id="e-su-name" class="hidden mt-1.5 flex items-center gap-1.5 text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2">
-        <i class="fa-solid fa-circle-exclamation text-[10px]"></i> Name is required
-      </div>
-    </div>
-
-    <div class="mb-4">
-      <label class="block text-[11px] uppercase tracking-wide text-[#6b6b6b] mb-1.5 font-medium">Email</label>
-      <div class="relative">
-        <i class="fa-regular fa-envelope absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6b6b6b] text-sm pointer-events-none"></i>
-        <input id="su-email" type="email" placeholder="email@example.com"
-          class="w-full bg-[#111] border border-[#2a2a2a] rounded-xl py-3 pl-10 pr-3.5
-                 text-sm text-[#f0f0f0] placeholder-[#3a3a3a] outline-none
-                 focus:border-green-500/50 focus:ring-2 focus:ring-green-500/10
-                 transition [.light_&]:bg-[#f8f9fa] [.light_&]:border-[#e2e6ea] [.light_&]:text-[#0d0d0d] [.light_&]:placeholder-[#c0c8d0]">
-      </div>
-      <div id="e-su-email" class="hidden mt-1.5 flex items-center gap-1.5 text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2">
-        <i class="fa-solid fa-circle-exclamation text-[10px]"></i> Please enter a valid email
-      </div>
-    </div>
-
-    <div class="mb-4">
-      <label class="block text-[11px] uppercase tracking-wide text-[#6b6b6b] mb-1.5 font-medium">Password</label>
-      <div class="relative">
-        <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6b6b6b] text-sm pointer-events-none"></i>
-        <input id="su-pass" type="password" placeholder="At least 8 characters" oninput="checkStrength(this.value)"
-          class="w-full bg-[#111] border border-[#2a2a2a] rounded-xl py-3 pl-10 pr-10
-                 text-sm text-[#f0f0f0] placeholder-[#3a3a3a] outline-none
-                 focus:border-green-500/50 focus:ring-2 focus:ring-green-500/10
-                 transition [.light_&]:bg-[#f8f9fa] [.light_&]:border-[#e2e6ea] [.light_&]:text-[#0d0d0d] [.light_&]:placeholder-[#c0c8d0]">
-        <button onclick="togglePass('su-pass',this)" type="button"
-          class="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#6b6b6b] hover:text-[#f0f0f0] transition text-sm">
-          <i class="fa-regular fa-eye"></i>
-        </button>
-      </div>
-      <div id="e-su-pass" class="hidden mt-1.5 flex items-center gap-1.5 text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2">
-        <i class="fa-solid fa-circle-exclamation text-[10px]"></i> Password must be at least 8 characters
-      </div>
-      <div id="strength-wrap" class="hidden mt-2">
-        <div class="flex gap-1 mb-1">
-          <div class="bar bg-[#2a2a2a]" id="s1"></div>
-          <div class="bar bg-[#2a2a2a]" id="s2"></div>
-          <div class="bar bg-[#2a2a2a]" id="s3"></div>
+      <div class="flex items-center gap-2.5 mb-6">
+        <div class="w-9 h-9 rounded-xl bg-green-500 flex items-center justify-center">
+          <i class="fa-solid fa-music text-white text-sm"></i>
         </div>
-        <span id="s-label" class="text-[11px] text-[#6b6b6b]">Password strength: —</span>
+        <span class="font-syne font-bold text-lg">Melodix</span>
       </div>
+
+      <h2 class="font-syne font-bold text-2xl mb-1">Sign up</h2>
+      <p class="text-sm text-[#6b6b6b] mb-6 leading-relaxed">
+        To upload music and images you must agree to our
+        <a href="#" class="text-green-500 hover:underline">terms</a> and
+        <a href="#" class="text-green-500 hover:underline">privacy policy</a>.
+      </p>
+
+      <div class="mb-4">
+        <label class="block text-[11px] uppercase tracking-wide text-[#6b6b6b] mb-1.5 font-medium">Full Name</label>
+        <div class="relative">
+          <i class="fa-regular fa-user absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6b6b6b] text-sm pointer-events-none"></i>
+          <input id="su-name" type="text" placeholder="Enter your name"
+            class="w-full bg-[#111] border border-[#2a2a2a] rounded-xl py-3 pl-10 pr-3.5
+                   text-sm text-[#f0f0f0] placeholder-[#3a3a3a] outline-none
+                   focus:border-green-500/50 focus:ring-2 focus:ring-green-500/10
+                   transition [.light_&]:bg-[#f8f9fa] [.light_&]:border-[#e2e6ea] [.light_&]:text-[#0d0d0d] [.light_&]:placeholder-[#c0c8d0]">
+        </div>
+        <div id="e-su-name" class="hidden mt-1.5 flex items-center gap-1.5 text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2">
+          <i class="fa-solid fa-circle-exclamation text-[10px]"></i> Name is required
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <label class="block text-[11px] uppercase tracking-wide text-[#6b6b6b] mb-1.5 font-medium">Email</label>
+        <div class="relative">
+          <i class="fa-regular fa-envelope absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6b6b6b] text-sm pointer-events-none"></i>
+          <input id="su-email" type="email" placeholder="email@example.com"
+            class="w-full bg-[#111] border border-[#2a2a2a] rounded-xl py-3 pl-10 pr-3.5
+                   text-sm text-[#f0f0f0] placeholder-[#3a3a3a] outline-none
+                   focus:border-green-500/50 focus:ring-2 focus:ring-green-500/10
+                   transition [.light_&]:bg-[#f8f9fa] [.light_&]:border-[#e2e6ea] [.light_&]:text-[#0d0d0d] [.light_&]:placeholder-[#c0c8d0]">
+        </div>
+        <div id="e-su-email" class="hidden mt-1.5 flex items-center gap-1.5 text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2">
+          <i class="fa-solid fa-circle-exclamation text-[10px]"></i> Please enter a valid email
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <label class="block text-[11px] uppercase tracking-wide text-[#6b6b6b] mb-1.5 font-medium">Password</label>
+        <div class="relative">
+          <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6b6b6b] text-sm pointer-events-none"></i>
+          <input id="su-pass" type="password" placeholder="At least 8 characters" oninput="checkStrength(this.value)"
+            class="w-full bg-[#111] border border-[#2a2a2a] rounded-xl py-3 pl-10 pr-10
+                   text-sm text-[#f0f0f0] placeholder-[#3a3a3a] outline-none
+                   focus:border-green-500/50 focus:ring-2 focus:ring-green-500/10
+                   transition [.light_&]:bg-[#f8f9fa] [.light_&]:border-[#e2e6ea] [.light_&]:text-[#0d0d0d] [.light_&]:placeholder-[#c0c8d0]">
+          <button onclick="togglePass('su-pass',this)" type="button"
+            class="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#6b6b6b] hover:text-[#f0f0f0] transition text-sm">
+            <i class="fa-regular fa-eye"></i>
+          </button>
+        </div>
+        <div id="e-su-pass" class="hidden mt-1.5 flex items-center gap-1.5 text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2">
+          <i class="fa-solid fa-circle-exclamation text-[10px]"></i> Password must be at least 8 characters
+        </div>
+        <div id="strength-wrap" class="hidden mt-2">
+          <div class="flex gap-1 mb-1">
+            <div class="bar bg-[#2a2a2a]" id="s1"></div>
+            <div class="bar bg-[#2a2a2a]" id="s2"></div>
+            <div class="bar bg-[#2a2a2a]" id="s3"></div>
+          </div>
+          <span id="s-label" class="text-[11px] text-[#6b6b6b]">Password strength: —</span>
+        </div>
+      </div>
+
+      <div class="flex items-start gap-2.5 mb-1">
+        <input type="checkbox" id="su-terms" class="mt-0.5 w-4 h-4 accent-green-500 cursor-pointer">
+        <label for="su-terms" class="text-xs text-[#6b6b6b] leading-relaxed cursor-pointer">
+          I agree to the <a href="#" class="text-green-500">Terms of Service</a> and <a href="#" class="text-green-500">Privacy Policy</a>
+        </label>
+      </div>
+      <div id="e-su-terms" class="hidden mb-3 flex items-center gap-1.5 text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2">
+        <i class="fa-solid fa-circle-exclamation text-[10px]"></i> You must agree to the terms
+      </div>
+
+      <button onclick="handleSignup()" id="btn-signup"
+        class="w-full mt-3 py-3 rounded-xl bg-green-500 hover:bg-green-600 active:scale-[.99]
+               font-syne font-semibold text-sm text-white tracking-wide
+               transition-all duration-200 hover:shadow-[0_4px_18px_rgba(34,197,94,.35)]
+               flex items-center justify-center gap-2">
+        <span class="lbl"><i class="fa-solid fa-user-plus mr-1"></i> Sign Up</span>
+        <span class="ldg hidden items-center gap-2"><span class="spinner"></span> Loading...</span>
+      </button>
+
+      <div class="flex items-center gap-3 my-4">
+        <div class="flex-1 h-px bg-[#2a2a2a] [.light_&]:bg-[#e2e6ea]"></div>
+        <span class="text-xs text-[#6b6b6b]">or</span>
+        <div class="flex-1 h-px bg-[#2a2a2a] [.light_&]:bg-[#e2e6ea]"></div>
+      </div>
+
+      <button onclick="handleGoogle()"
+        class="w-full py-3 rounded-xl border flex items-center justify-center gap-2.5
+               font-dm font-medium text-sm transition-all duration-200
+               bg-[#1e1e1e] border-[#2a2a2a] text-[#f0f0f0] hover:bg-[#262626]
+               [.light_&]:bg-[#f0f2f5] [.light_&]:border-[#e2e6ea] [.light_&]:text-[#0d0d0d] [.light_&]:hover:bg-[#e6eaee]">
+        <svg width="17" height="17" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+        Continue with Google
+      </button>
+
+      <p class="text-center mt-5 text-sm text-[#6b6b6b]">
+        Already have an account? <a onclick="showPage('page-signin')" class="text-green-500 font-medium cursor-pointer hover:underline">Sign in</a>
+      </p>
     </div>
-
-    <div class="flex items-start gap-2.5 mb-1">
-      <input type="checkbox" id="su-terms" class="mt-0.5 w-4 h-4 accent-green-500 cursor-pointer">
-      <label for="su-terms" class="text-xs text-[#6b6b6b] leading-relaxed cursor-pointer">
-        I agree to the <a href="#" class="text-green-500">Terms of Service</a> and <a href="#" class="text-green-500">Privacy Policy</a>
-      </label>
-    </div>
-    <div id="e-su-terms" class="hidden mb-3 flex items-center gap-1.5 text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2">
-      <i class="fa-solid fa-circle-exclamation text-[10px]"></i> You must agree to the terms
-    </div>
-
-    <button onclick="handleSignup()" id="btn-signup"
-      class="w-full mt-3 py-3 rounded-xl bg-green-500 hover:bg-green-600 active:scale-[.99]
-             font-syne font-semibold text-sm text-white tracking-wide
-             transition-all duration-200 hover:shadow-[0_4px_18px_rgba(34,197,94,.35)]
-             flex items-center justify-center gap-2">
-      <span class="lbl"><i class="fa-solid fa-user-plus mr-1"></i> Sign Up</span>
-      <span class="ldg hidden items-center gap-2"><span class="spinner"></span> Loading...</span>
-    </button>
-
-    <div class="flex items-center gap-3 my-4">
-      <div class="flex-1 h-px bg-[#2a2a2a] [.light_&]:bg-[#e2e6ea]"></div>
-      <span class="text-xs text-[#6b6b6b]">or</span>
-      <div class="flex-1 h-px bg-[#2a2a2a] [.light_&]:bg-[#e2e6ea]"></div>
-    </div>
-
-    <button onclick="handleGoogle()"
-      class="w-full py-3 rounded-xl border flex items-center justify-center gap-2.5
-             font-dm font-medium text-sm transition-all duration-200
-             bg-[#1e1e1e] border-[#2a2a2a] text-[#f0f0f0] hover:bg-[#262626]
-             [.light_&]:bg-[#f0f2f5] [.light_&]:border-[#e2e6ea] [.light_&]:text-[#0d0d0d] [.light_&]:hover:bg-[#e6eaee]">
-      <svg width="17" height="17" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
-      Continue with Google
-    </button>
-
-    <p class="text-center mt-5 text-sm text-[#6b6b6b]">
-      Already have an account? <a onclick="showPage('page-signin')" class="text-green-500 font-medium cursor-pointer hover:underline">Sign in</a>
-    </p>
   </div>
+
+  <div class="page w-full max-w-[420px] relative z-10" id="page-signin">
+    <div class="card-glow relative rounded-2xl border p-9
+                 bg-[#161616] border-[#2a2a2a] shadow-[0_8px_40px_rgba(0,0,0,.6)]
+                 [.light_&]:bg-white [.light_&]:border-[#e2e6ea] [.light_&]:shadow-[0_4px_24px_rgba(0,0,0,.10)]">
+
+      <div class="flex items-center gap-2.5 mb-6">
+        <div class="w-9 h-9 rounded-xl bg-green-500 flex items-center justify-center">
+          <i class="fa-solid fa-music text-white text-sm"></i>
+        </div>
+        <span class="font-syne font-bold text-lg">Melodix</span>
+      </div>
+
+      <h2 class="font-syne font-bold text-2xl mb-1">Sign in</h2>
+      <p class="text-sm text-[#6b6b6b] mb-6 leading-relaxed">Welcome back! Sign in to access your music and images.</p>
+
+      <div class="mb-4">
+        <label class="block text-[11px] uppercase tracking-wide text-[#6b6b6b] mb-1.5 font-medium">Email</label>
+        <div class="relative">
+          <i class="fa-regular fa-envelope absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6b6b6b] text-sm pointer-events-none"></i>
+          <input id="si-email" type="email" placeholder="email@example.com"
+            class="w-full bg-[#111] border border-[#2a2a2a] rounded-xl py-3 pl-10 pr-3.5
+                   text-sm text-[#f0f0f0] placeholder-[#3a3a3a] outline-none
+                   focus:border-green-500/50 focus:ring-2 focus:ring-green-500/10
+                   transition [.light_&]:bg-[#f8f9fa] [.light_&]:border-[#e2e6ea] [.light_&]:text-[#0d0d0d] [.light_&]:placeholder-[#c0c8d0]">
+        </div>
+        <div id="e-si-email" class="hidden mt-1.5 flex items-center gap-1.5 text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2">
+          <i class="fa-solid fa-circle-exclamation text-[10px]"></i> Please enter a valid email
+        </div>
+      </div>
+
+      <div class="mb-2">
+        <label class="block text-[11px] uppercase tracking-wide text-[#6b6b6b] mb-1.5 font-medium">Password</label>
+        <div class="relative">
+          <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6b6b6b] text-sm pointer-events-none"></i>
+          <input id="si-pass" type="password" placeholder="Enter your password"
+            class="w-full bg-[#111] border border-[#2a2a2a] rounded-xl py-3 pl-10 pr-10
+                   text-sm text-[#f0f0f0] placeholder-[#3a3a3a] outline-none
+                   focus:border-green-500/50 focus:ring-2 focus:ring-green-500/10
+                   transition [.light_&]:bg-[#f8f9fa] [.light_&]:border-[#e2e6ea] [.light_&]:text-[#0d0d0d] [.light_&]:placeholder-[#c0c8d0]">
+          <button onclick="togglePass('si-pass',this)" type="button"
+            class="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#6b6b6b] hover:text-[#f0f0f0] transition text-sm">
+            <i class="fa-regular fa-eye"></i>
+          </button>
+        </div>
+        <div id="e-si-pass" class="hidden mt-1.5 flex items-center gap-1.5 text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2">
+          <i class="fa-solid fa-circle-exclamation text-[10px]"></i> <span id="si-pass-msg">Password is required</span>
+        </div>
+      </div>
+
+      <div class="text-right mb-5">
+        <a onclick="showPage('page-forget')" class="text-xs text-green-500 cursor-pointer hover:underline">Forgot password?</a>
+      </div>
+
+      <button onclick="handleSignin()" id="btn-signin"
+        class="w-full py-3 rounded-xl bg-green-500 hover:bg-green-600 active:scale-[.99]
+               font-syne font-semibold text-sm text-white tracking-wide
+               transition-all hover:shadow-[0_4px_18px_rgba(34,197,94,.35)]
+               flex items-center justify-center gap-2">
+        <span class="lbl"><i class="fa-solid fa-right-to-bracket mr-1"></i> Sign In</span>
+        <span class="ldg hidden items-center gap-2"><span class="spinner"></span> Checking...</span>
+      </button>
+
+      <div class="flex items-center gap-3 my-4">
+        <div class="flex-1 h-px bg-[#2a2a2a] [.light_&]:bg-[#e2e6ea]"></div>
+        <span class="text-xs text-[#6b6b6b]">or</span>
+        <div class="flex-1 h-px bg-[#2a2a2a] [.light_&]:bg-[#e2e6ea]"></div>
+      </div>
+
+      <button onclick="handleGoogle()"
+        class="w-full py-3 rounded-xl border flex items-center justify-center gap-2.5
+               font-dm font-medium text-sm transition-all duration-200
+               bg-[#1e1e1e] border-[#2a2a2a] text-[#f0f0f0] hover:bg-[#262626]
+               [.light_&]:bg-[#f0f2f5] [.light_&]:border-[#e2e6ea] [.light_&]:text-[#0d0d0d] [.light_&]:hover:bg-[#e6eaee]">
+        <svg width="17" height="17" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+        Sign in with Google
+      </button>
+
+      <p class="text-center mt-5 text-sm text-[#6b6b6b]">
+        Don't have an account? <a onclick="showPage('page-signup')" class="text-green-500 font-medium cursor-pointer hover:underline">Sign up</a>
+      </p>
+    </div>
+  </div>
+
+  <div class="page w-full max-w-[420px] relative z-10" id="page-verify">
+    <div class="card-glow relative rounded-2xl border p-9 text-center
+                 bg-[#161616] border-[#2a2a2a] shadow-[0_8px_40px_rgba(0,0,0,.6)]
+                 [.light_&]:bg-white [.light_&]:border-[#e2e6ea] [.light_&]:shadow-[0_4px_24px_rgba(0,0,0,.10)]">
+
+      <div class="w-16 h-16 rounded-full bg-green-500/10 border-2 border-green-500/30 flex items-center justify-center mx-auto mb-5">
+        <i class="fa-regular fa-envelope-open text-green-500 text-2xl"></i>
+      </div>
+
+      <h2 class="font-syne font-bold text-2xl mb-2">Verify your email</h2>
+      <p class="text-sm text-[#6b6b6b] leading-relaxed max-w-[280px] mx-auto mb-6">
+        We sent a 6-digit code to your email. Enter it below to continue. <br>
+        <span class="text-[11px] text-green-600">(Demo code: <b>123456</b>)</span>
+      </p>
+
+      <div class="flex gap-2 justify-center mb-2">
+        <input type="text" maxlength="1" oninput="otpMove(this,0)" onkeydown="otpBack(event,0)"
+          class="otp-box w-11 h-12 text-center text-xl font-bold font-syne rounded-xl border
+                 bg-[#111] border-[#2a2a2a] text-[#f0f0f0] outline-none transition
+                 [.light_&]:bg-[#f8f9fa] [.light_&]:border-[#e2e6ea] [.light_&]:text-[#0d0d0d]">
+        <input type="text" maxlength="1" oninput="otpMove(this,1)" onkeydown="otpBack(event,1)"
+          class="otp-box w-11 h-12 text-center text-xl font-bold font-syne rounded-xl border
+                 bg-[#111] border-[#2a2a2a] text-[#f0f0f0] outline-none transition
+                 [.light_&]:bg-[#f8f9fa] [.light_&]:border-[#e2e6ea] [.light_&]:text-[#0d0d0d]">
+        <input type="text" maxlength="1" oninput="otpMove(this,2)" onkeydown="otpBack(event,2)"
+          class="otp-box w-11 h-12 text-center text-xl font-bold font-syne rounded-xl border
+                 bg-[#111] border-[#2a2a2a] text-[#f0f0f0] outline-none transition
+                 [.light_&]:bg-[#f8f9fa] [.light_&]:border-[#e2e6ea] [.light_&]:text-[#0d0d0d]">
+        <input type="text" maxlength="1" oninput="otpMove(this,3)" onkeydown="otpBack(event,3)"
+          class="otp-box w-11 h-12 text-center text-xl font-bold font-syne rounded-xl border
+                 bg-[#111] border-[#2a2a2a] text-[#f0f0f0] outline-none transition
+                 [.light_&]:bg-[#f8f9fa] [.light_&]:border-[#e2e6ea] [.light_&]:text-[#0d0d0d]">
+        <input type="text" maxlength="1" oninput="otpMove(this,4)" onkeydown="otpBack(event,4)"
+          class="otp-box w-11 h-12 text-center text-xl font-bold font-syne rounded-xl border
+                 bg-[#111] border-[#2a2a2a] text-[#f0f0f0] outline-none transition
+                 [.light_&]:bg-[#f8f9fa] [.light_&]:border-[#e2e6ea] [.light_&]:text-[#0d0d0d]">
+        <input type="text" maxlength="1" oninput="otpMove(this,5)" onkeydown="otpBack(event,5)"
+          class="otp-box w-11 h-12 text-center text-xl font-bold font-syne rounded-xl border
+                 bg-[#111] border-[#2a2a2a] text-[#f0f0f0] outline-none transition
+                 [.light_&]:bg-[#f8f9fa] [.light_&]:border-[#e2e6ea] [.light_&]:text-[#0d0d0d]">
+      </div>
+
+      <div id="e-otp" class="hidden mb-3 flex items-center justify-center gap-1.5 text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2">
+        <i class="fa-solid fa-circle-exclamation text-[10px]"></i> Incorrect code. Please try again.
+      </div>
+      <div id="ok-otp" class="hidden mb-3 flex items-center justify-center gap-1.5 text-xs text-green-400 bg-green-500/10 border border-green-500/20 rounded-lg px-3 py-2">
+        <i class="fa-solid fa-circle-check text-[10px]"></i> Email verified successfully!
+      </div>
+
+      <button onclick="handleVerify()" id="btn-verify"
+        class="w-full py-3 rounded-xl bg-green-500 hover:bg-green-600 active:scale-[.99]
+               font-syne font-semibold text-sm text-white tracking-wide
+               transition-all hover:shadow-[0_4px_18px_rgba(34,197,94,.35)]
+               flex items-center justify-center gap-2">
+        <span class="lbl"><i class="fa-solid fa-check mr-1"></i> Verify</span>
+        <span class="ldg hidden items-center gap-2"><span class="spinner"></span> Verifying...</span>
+      </button>
+
+      <p class="mt-4 text-sm text-[#6b6b6b]">
+        Didn't receive a code?
+        <button onclick="resendCode()" class="text-green-500 font-medium hover:underline bg-none border-none cursor-pointer text-sm">Resend</button>
+      </p>
+      <p class="mt-3 text-sm">
+        <a onclick="showPage('page-signin')" class="text-green-500 cursor-pointer hover:underline">
+          <i class="fa-solid fa-arrow-left text-xs mr-1"></i> Back to Sign In
+        </a>
+      </p>
+    </div>
+  </div>
+  <div class="page w-full max-w-[420px] relative z-10" id="page-forget">
+    <div class="card-glow relative rounded-2xl border p-9
+                 bg-[#161616] border-[#2a2a2a] shadow-[0_8px_40px_rgba(0,0,0,.6)]
+                 [.light_&]:bg-white [.light_&]:border-[#e2e6ea] [.light_&]:shadow-[0_4px_24px_rgba(0,0,0,.10)]">
+
+      <button onclick="showPage('page-signin')"
+        class="inline-flex items-center gap-2 text-sm text-[#6b6b6b] hover:text-[#f0f0f0] [.light_&]:hover:text-[#0d0d0d] transition mb-6 cursor-pointer bg-none border-none">
+        <i class="fa-solid fa-arrow-left text-xs"></i> Back to Sign In
+      </button>
+
+      <div class="flex items-center gap-2.5 mb-6">
+        <div class="w-9 h-9 rounded-xl bg-green-500 flex items-center justify-center">
+          <i class="fa-solid fa-key text-white text-sm"></i>
+        </div>
+        <span class="font-syne font-bold text-lg">Melodix</span>
+      </div>
+
+      <h2 class="font-syne font-bold text-2xl mb-1">Forgot Password</h2>
+      <p class="text-sm text-[#6b6b6b] mb-6 leading-relaxed">Enter your email and we'll send you a link to reset your password.</p>
+
+      <div class="mb-4">
+        <label class="block text-[11px] uppercase tracking-wide text-[#6b6b6b] mb-1.5 font-medium">Email</label>
+        <div class="relative">
+          <i class="fa-regular fa-envelope absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6b6b6b] text-sm pointer-events-none"></i>
+          <input id="fp-email" type="email" placeholder="email@example.com"
+            class="w-full bg-[#111] border border-[#2a2a2a] rounded-xl py-3 pl-10 pr-3.5
+                   text-sm text-[#f0f0f0] placeholder-[#3a3a3a] outline-none
+                   focus:border-green-500/50 focus:ring-2 focus:ring-green-500/10
+                   transition [.light_&]:bg-[#f8f9fa] [.light_&]:border-[#e2e6ea] [.light_&]:text-[#0d0d0d] [.light_&]:placeholder-[#c0c8d0]">
+        </div>
+        <div id="e-fp-email" class="hidden mt-1.5 flex items-center gap-1.5 text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2">
+          <i class="fa-solid fa-circle-exclamation text-[10px]"></i> Please enter a valid email
+        </div>
+        <div id="ok-fp-email" class="hidden mt-1.5 flex items-center gap-1.5 text-xs text-green-400 bg-green-500/10 border border-green-500/20 rounded-lg px-3 py-2">
+          <i class="fa-solid fa-circle-check text-[10px]"></i> Reset link sent to your email!
+        </div>
+      </div>
+
+      <button onclick="handleForget()" id="btn-forget"
+        class="w-full mt-2 py-3 rounded-xl bg-green-500 hover:bg-green-600 active:scale-[.99]
+               font-syne font-semibold text-sm text-white tracking-wide
+               transition-all hover:shadow-[0_4px_18px_rgba(34,197,94,.35)]
+               flex items-center justify-center gap-2">
+        <span class="lbl"><i class="fa-solid fa-paper-plane mr-1"></i> Send Reset Link</span>
+        <span class="ldg hidden items-center gap-2"><span class="spinner"></span> Sending...</span>
+      </button>
+
+      <p class="text-center mt-5 text-sm text-[#6b6b6b]">
+        <a onclick="showPage('page-signup')" class="text-green-500 cursor-pointer hover:underline">Sign up</a>
+        &nbsp;·&nbsp;
+        <a onclick="showPage('page-signin')" class="text-green-500 cursor-pointer hover:underline">Sign in</a>
+      </p>
+    </div>
+  </div>
+
+  <div class="page w-full max-w-[420px] relative z-10" id="page-reset">
+    <div class="card-glow relative rounded-2xl border p-9
+                 bg-[#161616] border-[#2a2a2a] shadow-[0_8px_40px_rgba(0,0,0,.6)]
+                 [.light_&]:bg-white [.light_&]:border-[#e2e6ea] [.light_&]:shadow-[0_4px_24px_rgba(0,0,0,.10)]">
+
+      <button onclick="showPage('page-signin')"
+        class="inline-flex items-center gap-2 text-sm text-[#6b6b6b] hover:text-[#f0f0f0] [.light_&]:hover:text-[#0d0d0d] transition mb-6 cursor-pointer bg-none border-none">
+        <i class="fa-solid fa-arrow-left text-xs"></i> Back to Sign In
+      </button>
+
+      <div class="flex items-center gap-2.5 mb-6">
+        <div class="w-9 h-9 rounded-xl bg-green-500 flex items-center justify-center">
+          <i class="fa-solid fa-music text-white text-sm"></i>
+        </div>
+        <span class="font-syne font-bold text-lg">Melodix</span>
+      </div>
+
+      <h2 class="font-syne font-bold text-2xl mb-1">Reset your password</h2>
+      <p class="text-sm text-[#6b6b6b] mb-6 leading-relaxed">Enter your new password. Make sure it's at least 8 characters long.</p>
+
+      <div class="mb-4">
+        <label class="block text-[11px] uppercase tracking-wide text-[#6b6b6b] mb-1.5 font-medium">New Password</label>
+        <div class="relative">
+          <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6b6b6b] text-sm pointer-events-none"></i>
+          <input id="rp-pass" type="password" placeholder="New password"
+            class="w-full bg-[#111] border border-[#2a2a2a] rounded-xl py-3 pl-10 pr-10
+                   text-sm text-[#f0f0f0] placeholder-[#3a3a3a] outline-none
+                   focus:border-green-500/50 focus:ring-2 focus:ring-green-500/10
+                   transition [.light_&]:bg-[#f8f9fa] [.light_&]:border-[#e2e6ea] [.light_&]:text-[#0d0d0d] [.light_&]:placeholder-[#c0c8d0]">
+          <button onclick="togglePass('rp-pass',this)" type="button"
+            class="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#6b6b6b] hover:text-[#f0f0f0] transition text-sm">
+            <i class="fa-regular fa-eye"></i>
+          </button>
+        </div>
+        <div id="e-rp-pass" class="hidden mt-1.5 flex items-center gap-1.5 text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2">
+          <i class="fa-solid fa-circle-exclamation text-[10px]"></i> Password must be at least 8 characters
+        </div>
+      </div>
+
+      <div class="mb-5">
+        <label class="block text-[11px] uppercase tracking-wide text-[#6b6b6b] mb-1.5 font-medium">Confirm Password</label>
+        <div class="relative">
+          <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6b6b6b] text-sm pointer-events-none"></i>
+          <input id="rp-conf" type="password" placeholder="Re-enter password"
+            class="w-full bg-[#111] border border-[#2a2a2a] rounded-xl py-3 pl-10 pr-10
+                   text-sm text-[#f0f0f0] placeholder-[#3a3a3a] outline-none
+                   focus:border-green-500/50 focus:ring-2 focus:ring-green-500/10
+                   transition [.light_&]:bg-[#f8f9fa] [.light_&]:border-[#e2e6ea] [.light_&]:text-[#0d0d0d] [.light_&]:placeholder-[#c0c8d0]">
+          <button onclick="togglePass('rp-conf',this)" type="button"
+            class="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#6b6b6b] hover:text-[#f0f0f0] transition text-sm">
+            <i class="fa-regular fa-eye"></i>
+          </button>
+        </div>
+        <div id="e-rp-conf" class="hidden mt-1.5 flex items-center gap-1.5 text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2">
+          <i class="fa-solid fa-circle-exclamation text-[10px]"></i> <span id="rp-conf-msg">Passwords do not match</span>
+        </div>
+      </div>
+
+      <button onclick="handleReset()" id="btn-reset"
+        class="w-full py-3 rounded-xl bg-green-500 hover:bg-green-600 active:scale-[.99]
+               font-syne font-semibold text-sm text-white tracking-wide
+               transition-all hover:shadow-[0_4px_18px_rgba(34,197,94,.35)]
+               flex items-center justify-center gap-2">
+        <span class="lbl"><i class="fa-solid fa-key mr-1"></i> Update Password</span>
+        <span class="ldg hidden items-center gap-2"><span class="spinner"></span> Saving...</span>
+      </button>
+
+      <p class="text-center mt-5 text-sm text-[#6b6b6b]">
+        <a onclick="showPage('page-signup')" class="text-green-500 cursor-pointer hover:underline">Sign up</a>
+        &nbsp;·&nbsp;
+        <a onclick="showPage('page-signin')" class="text-green-500 cursor-pointer hover:underline">Sign in</a>
+      </p>
+    </div>
+  </div>
+
 </div>
 
-<div class="page w-full max-w-[420px] relative z-10" id="page-signin">
-  <div class="card-glow relative rounded-2xl border p-9
-               bg-[#161616] border-[#2a2a2a] shadow-[0_8px_40px_rgba(0,0,0,.6)]
-               [.light_&]:bg-white [.light_&]:border-[#e2e6ea] [.light_&]:shadow-[0_4px_24px_rgba(0,0,0,.10)]">
+<div id="dashboardWrapper" class="dashboard-page min-h-screen w-full dash-bg transition-colors duration-300">
 
-    <div class="flex items-center gap-2.5 mb-6">
-      <div class="w-9 h-9 rounded-xl bg-green-500 flex items-center justify-center">
-        <i class="fa-solid fa-music text-white text-sm"></i>
-      </div>
-      <span class="font-syne font-bold text-lg">Melodix</span>
+  <aside id="dashSidebar"
+    class="fixed left-0 top-0 h-full w-[72px] dash-sidebar border-r flex flex-col items-center py-5 gap-1 z-40 transition-colors duration-300">
+
+    <div class="w-10 h-10 rounded-xl bg-red-500 flex items-center justify-center mb-5 cursor-pointer" title="Melodix">
+      <i class="fa-solid fa-music text-white text-base"></i>
     </div>
 
-    <h2 class="font-syne font-bold text-2xl mb-1">Sign in</h2>
-    <p class="text-sm text-[#6b6b6b] mb-6 leading-relaxed">Welcome back! Sign in to access your music and images.</p>
+    <button onclick="setNav('home')" id="nav-home" class="sidebar-item active-nav w-12 h-12 flex flex-col items-center justify-center gap-0.5" title="Home">
+      <i class="fa-solid fa-house text-base"></i>
+      <span class="text-[9px] font-medium mt-0.5">Home</span>
+    </button>
+    <button onclick="setNav('submissions')" id="nav-submissions" class="sidebar-item w-12 h-12 flex flex-col items-center justify-center gap-0.5 text-[#6b6b6b]" title="Submissions">
+      <i class="fa-solid fa-inbox text-base"></i>
+      <span class="text-[9px] font-medium mt-0.5">Submit</span>
+    </button>
+    <button onclick="setNav('upload')" id="nav-upload" class="sidebar-item w-12 h-12 flex flex-col items-center justify-center gap-0.5 text-[#6b6b6b]" title="Upload Music">
+      <i class="fa-solid fa-music text-base"></i>
+      <span class="text-[9px] font-medium mt-0.5">Music</span>
+    </button>
+    <button onclick="setNav('submit')" id="nav-submit" class="sidebar-item w-12 h-12 flex flex-col items-center justify-center gap-0.5 text-[#6b6b6b]" title="Submit Art">
+      <i class="fa-regular fa-image text-base"></i>
+      <span class="text-[9px] font-medium mt-0.5">Art</span>
+    </button>
 
-    <div class="mb-4">
-      <label class="block text-[11px] uppercase tracking-wide text-[#6b6b6b] mb-1.5 font-medium">Email</label>
-      <div class="relative">
-        <i class="fa-regular fa-envelope absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6b6b6b] text-sm pointer-events-none"></i>
-        <input id="si-email" type="email" placeholder="email@example.com"
-          class="w-full bg-[#111] border border-[#2a2a2a] rounded-xl py-3 pl-10 pr-3.5
-                 text-sm text-[#f0f0f0] placeholder-[#3a3a3a] outline-none
-                 focus:border-green-500/50 focus:ring-2 focus:ring-green-500/10
-                 transition [.light_&]:bg-[#f8f9fa] [.light_&]:border-[#e2e6ea] [.light_&]:text-[#0d0d0d] [.light_&]:placeholder-[#c0c8d0]">
-      </div>
-      <div id="e-si-email" class="hidden mt-1.5 flex items-center gap-1.5 text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2">
-        <i class="fa-solid fa-circle-exclamation text-[10px]"></i> Please enter a valid email
-      </div>
-    </div>
+    <div class="flex-1"></div>
 
-    <div class="mb-2">
-      <label class="block text-[11px] uppercase tracking-wide text-[#6b6b6b] mb-1.5 font-medium">Password</label>
-      <div class="relative">
-        <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6b6b6b] text-sm pointer-events-none"></i>
-        <input id="si-pass" type="password" placeholder="Enter your password"
-          class="w-full bg-[#111] border border-[#2a2a2a] rounded-xl py-3 pl-10 pr-10
-                 text-sm text-[#f0f0f0] placeholder-[#3a3a3a] outline-none
-                 focus:border-green-500/50 focus:ring-2 focus:ring-green-500/10
-                 transition [.light_&]:bg-[#f8f9fa] [.light_&]:border-[#e2e6ea] [.light_&]:text-[#0d0d0d] [.light_&]:placeholder-[#c0c8d0]">
-        <button onclick="togglePass('si-pass',this)" type="button"
-          class="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#6b6b6b] hover:text-[#f0f0f0] transition text-sm">
-          <i class="fa-regular fa-eye"></i>
+    <button onclick="setNav('jobs')" id="nav-jobs" class="sidebar-item w-12 h-12 flex flex-col items-center justify-center gap-0.5 text-[#6b6b6b]" title="Jobs">
+      <i class="fa-solid fa-briefcase text-base"></i>
+      <span class="text-[9px] font-medium mt-0.5">Jobs</span>
+    </button>
+    <button onclick="setNav('contact')" id="nav-contact" class="sidebar-item w-12 h-12 flex flex-col items-center justify-center gap-0.5 text-[#6b6b6b]" title="Contact">
+      <i class="fa-regular fa-envelope text-base"></i>
+      <span class="text-[9px] font-medium mt-0.5">Contact</span>
+    </button>
+    <button onclick="setNav('account')" id="nav-account" class="sidebar-item w-12 h-12 flex flex-col items-center justify-center gap-0.5 text-[#6b6b6b]" title="Account">
+      <i class="fa-regular fa-user text-base"></i>
+      <span class="text-[9px] font-medium mt-0.5">Account</span>
+    </button>
+    <button onclick="handleLogout()" class="sidebar-item w-12 h-12 flex flex-col items-center justify-center gap-0.5 text-[#6b6b6b] mt-1" title="Logout">
+      <i class="fa-solid fa-right-from-bracket text-base"></i>
+      <span class="text-[9px] font-medium mt-0.5">Logout</span>
+    </button>
+  </aside>
+
+  <main class="ml-[72px] min-h-screen main-content overflow-y-auto">
+
+    <div class="flex items-center justify-between px-8 py-4 border-b dash-sidebar border-color transition-colors" style="border-color: inherit;">
+      <div class="flex items-center gap-2">
+        <span class="font-syne font-bold text-base" id="dash-logo-text">
+          <i class="fa-solid fa-music text-green-500 mr-1"></i> Melodix
+        </span>
+        <span class="text-[#6b6b6b] text-sm ml-2">/ <span id="current-page-label">main</span></span>
+      </div>
+      <div class="flex items-center gap-3">
+        <button onclick="toggleDashTheme()"
+          class="w-9 h-9 rounded-full border flex items-center justify-center transition hover:scale-110"
+          id="dashThemeBtn"
+          style="background:#1e1e1e; border-color:#2a2a2a; color:#f0f0f0;">
+          <i class="fa-solid fa-moon text-sm" id="dashThemeIcon"></i>
         </button>
-      </div>
-      <div id="e-si-pass" class="hidden mt-1.5 flex items-center gap-1.5 text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2">
-        <i class="fa-solid fa-circle-exclamation text-[10px]"></i> <span id="si-pass-msg">Password is required</span>
-      </div>
-    </div>
-
-    <div class="text-right mb-5">
-      <a onclick="showPage('page-forget')" class="text-xs text-green-500 cursor-pointer hover:underline">Forgot password?</a>
-    </div>
-
-    <button onclick="handleSignin()" id="btn-signin"
-      class="w-full py-3 rounded-xl bg-green-500 hover:bg-green-600 active:scale-[.99]
-             font-syne font-semibold text-sm text-white tracking-wide
-             transition-all hover:shadow-[0_4px_18px_rgba(34,197,94,.35)]
-             flex items-center justify-center gap-2">
-      <span class="lbl"><i class="fa-solid fa-right-to-bracket mr-1"></i> Sign In</span>
-      <span class="ldg hidden items-center gap-2"><span class="spinner"></span> Checking...</span>
-    </button>
-
-    <div class="flex items-center gap-3 my-4">
-      <div class="flex-1 h-px bg-[#2a2a2a] [.light_&]:bg-[#e2e6ea]"></div>
-      <span class="text-xs text-[#6b6b6b]">or</span>
-      <div class="flex-1 h-px bg-[#2a2a2a] [.light_&]:bg-[#e2e6ea]"></div>
-    </div>
-
-    <button onclick="handleGoogle()"
-      class="w-full py-3 rounded-xl border flex items-center justify-center gap-2.5
-             font-dm font-medium text-sm transition-all duration-200
-             bg-[#1e1e1e] border-[#2a2a2a] text-[#f0f0f0] hover:bg-[#262626]
-             [.light_&]:bg-[#f0f2f5] [.light_&]:border-[#e2e6ea] [.light_&]:text-[#0d0d0d] [.light_&]:hover:bg-[#e6eaee]">
-      <svg width="17" height="17" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
-      Sign in with Google
-    </button>
-
-    <p class="text-center mt-5 text-sm text-[#6b6b6b]">
-      Don't have an account? <a onclick="showPage('page-signup')" class="text-green-500 font-medium cursor-pointer hover:underline">Sign up</a>
-    </p>
-  </div>
-</div>
-
-<div class="page w-full max-w-[420px] relative z-10" id="page-verify">
-  <div class="card-glow relative rounded-2xl border p-9 text-center
-               bg-[#161616] border-[#2a2a2a] shadow-[0_8px_40px_rgba(0,0,0,.6)]
-               [.light_&]:bg-white [.light_&]:border-[#e2e6ea] [.light_&]:shadow-[0_4px_24px_rgba(0,0,0,.10)]">
-
-    <div class="w-16 h-16 rounded-full bg-green-500/10 border-2 border-green-500/30 flex items-center justify-center mx-auto mb-5">
-      <i class="fa-regular fa-envelope-open text-green-500 text-2xl"></i>
-    </div>
-
-    <h2 class="font-syne font-bold text-2xl mb-2">Verify your email</h2>
-    <p class="text-sm text-[#6b6b6b] leading-relaxed max-w-[280px] mx-auto mb-6">
-      We sent a 6-digit code to your email. Enter it below to continue. <br>
-      <span class="text-[11px] text-green-600">(Demo code: <b>123456</b>)</span>
-    </p>
-
-    <div class="flex gap-2 justify-center mb-2">
-      <input type="text" maxlength="1" oninput="otpMove(this,0)" onkeydown="otpBack(event,0)"
-        class="otp-box w-11 h-12 text-center text-xl font-bold font-syne rounded-xl border
-               bg-[#111] border-[#2a2a2a] text-[#f0f0f0] outline-none transition
-               [.light_&]:bg-[#f8f9fa] [.light_&]:border-[#e2e6ea] [.light_&]:text-[#0d0d0d]">
-      <input type="text" maxlength="1" oninput="otpMove(this,1)" onkeydown="otpBack(event,1)"
-        class="otp-box w-11 h-12 text-center text-xl font-bold font-syne rounded-xl border
-               bg-[#111] border-[#2a2a2a] text-[#f0f0f0] outline-none transition
-               [.light_&]:bg-[#f8f9fa] [.light_&]:border-[#e2e6ea] [.light_&]:text-[#0d0d0d]">
-      <input type="text" maxlength="1" oninput="otpMove(this,2)" onkeydown="otpBack(event,2)"
-        class="otp-box w-11 h-12 text-center text-xl font-bold font-syne rounded-xl border
-               bg-[#111] border-[#2a2a2a] text-[#f0f0f0] outline-none transition
-               [.light_&]:bg-[#f8f9fa] [.light_&]:border-[#e2e6ea] [.light_&]:text-[#0d0d0d]">
-      <input type="text" maxlength="1" oninput="otpMove(this,3)" onkeydown="otpBack(event,3)"
-        class="otp-box w-11 h-12 text-center text-xl font-bold font-syne rounded-xl border
-               bg-[#111] border-[#2a2a2a] text-[#f0f0f0] outline-none transition
-               [.light_&]:bg-[#f8f9fa] [.light_&]:border-[#e2e6ea] [.light_&]:text-[#0d0d0d]">
-      <input type="text" maxlength="1" oninput="otpMove(this,4)" onkeydown="otpBack(event,4)"
-        class="otp-box w-11 h-12 text-center text-xl font-bold font-syne rounded-xl border
-               bg-[#111] border-[#2a2a2a] text-[#f0f0f0] outline-none transition
-               [.light_&]:bg-[#f8f9fa] [.light_&]:border-[#e2e6ea] [.light_&]:text-[#0d0d0d]">
-      <input type="text" maxlength="1" oninput="otpMove(this,5)" onkeydown="otpBack(event,5)"
-        class="otp-box w-11 h-12 text-center text-xl font-bold font-syne rounded-xl border
-               bg-[#111] border-[#2a2a2a] text-[#f0f0f0] outline-none transition
-               [.light_&]:bg-[#f8f9fa] [.light_&]:border-[#e2e6ea] [.light_&]:text-[#0d0d0d]">
-    </div>
-
-    <div id="e-otp" class="hidden mb-3 flex items-center justify-center gap-1.5 text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2">
-      <i class="fa-solid fa-circle-exclamation text-[10px]"></i> Incorrect code. Please try again.
-    </div>
-    <div id="ok-otp" class="hidden mb-3 flex items-center justify-center gap-1.5 text-xs text-green-400 bg-green-500/10 border border-green-500/20 rounded-lg px-3 py-2">
-      <i class="fa-solid fa-circle-check text-[10px]"></i> Email verified successfully!
-    </div>
-
-    <button onclick="handleVerify()" id="btn-verify"
-      class="w-full py-3 rounded-xl bg-green-500 hover:bg-green-600 active:scale-[.99]
-             font-syne font-semibold text-sm text-white tracking-wide
-             transition-all hover:shadow-[0_4px_18px_rgba(34,197,94,.35)]
-             flex items-center justify-center gap-2">
-      <span class="lbl"><i class="fa-solid fa-check mr-1"></i> Verify</span>
-      <span class="ldg hidden items-center gap-2"><span class="spinner"></span> Verifying...</span>
-    </button>
-
-    <p class="mt-4 text-sm text-[#6b6b6b]">
-      Didn't receive a code?
-      <button onclick="resendCode()" class="text-green-500 font-medium hover:underline bg-none border-none cursor-pointer text-sm">Resend</button>
-    </p>
-    <p class="mt-3 text-sm">
-      <a onclick="showPage('page-signin')" class="text-green-500 cursor-pointer hover:underline">
-        <i class="fa-solid fa-arrow-left text-xs mr-1"></i> Back to Sign In
-      </a>
-    </p>
-  </div>
-</div>
-<div class="page w-full max-w-[420px] relative z-10" id="page-forget">
-  <div class="card-glow relative rounded-2xl border p-9
-               bg-[#161616] border-[#2a2a2a] shadow-[0_8px_40px_rgba(0,0,0,.6)]
-               [.light_&]:bg-white [.light_&]:border-[#e2e6ea] [.light_&]:shadow-[0_4px_24px_rgba(0,0,0,.10)]">
-
-    <button onclick="showPage('page-signin')"
-      class="inline-flex items-center gap-2 text-sm text-[#6b6b6b] hover:text-[#f0f0f0] [.light_&]:hover:text-[#0d0d0d] transition mb-6 cursor-pointer bg-none border-none">
-      <i class="fa-solid fa-arrow-left text-xs"></i> Back to Sign In
-    </button>
-
-    <div class="flex items-center gap-2.5 mb-6">
-      <div class="w-9 h-9 rounded-xl bg-green-500 flex items-center justify-center">
-        <i class="fa-solid fa-key text-white text-sm"></i>
-      </div>
-      <span class="font-syne font-bold text-lg">Melodix</span>
-    </div>
-
-    <h2 class="font-syne font-bold text-2xl mb-1">Forgot Password</h2>
-    <p class="text-sm text-[#6b6b6b] mb-6 leading-relaxed">Enter your email and we'll send you a link to reset your password.</p>
-
-    <div class="mb-4">
-      <label class="block text-[11px] uppercase tracking-wide text-[#6b6b6b] mb-1.5 font-medium">Email</label>
-      <div class="relative">
-        <i class="fa-regular fa-envelope absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6b6b6b] text-sm pointer-events-none"></i>
-        <input id="fp-email" type="email" placeholder="email@example.com"
-          class="w-full bg-[#111] border border-[#2a2a2a] rounded-xl py-3 pl-10 pr-3.5
-                 text-sm text-[#f0f0f0] placeholder-[#3a3a3a] outline-none
-                 focus:border-green-500/50 focus:ring-2 focus:ring-green-500/10
-                 transition [.light_&]:bg-[#f8f9fa] [.light_&]:border-[#e2e6ea] [.light_&]:text-[#0d0d0d] [.light_&]:placeholder-[#c0c8d0]">
-      </div>
-      <div id="e-fp-email" class="hidden mt-1.5 flex items-center gap-1.5 text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2">
-        <i class="fa-solid fa-circle-exclamation text-[10px]"></i> Please enter a valid email
-      </div>
-      <div id="ok-fp-email" class="hidden mt-1.5 flex items-center gap-1.5 text-xs text-green-400 bg-green-500/10 border border-green-500/20 rounded-lg px-3 py-2">
-        <i class="fa-solid fa-circle-check text-[10px]"></i> Reset link sent to your email!
+        <div class="relative">
+          <div class="flex items-center gap-2 cursor-pointer" onclick="toggleProfileDropdown()">
+            <div class="avatar-circle" id="dash-avatar">U</div>
+            <span class="font-syne font-semibold text-sm" id="dash-username">User</span>
+            <i class="fa-solid fa-chevron-down text-xs text-[#6b6b6b]"></i>
+          </div>
+          <div id="profileDropdown" class="profile-dropdown absolute right-0 top-12 w-48 rounded-xl border shadow-xl z-50 py-2"
+            style="background:#1e1e1e; border-color:#2a2a2a;">
+            <div class="px-4 py-2 border-b mb-1" style="border-color:#2a2a2a;">
+              <p class="font-syne font-semibold text-sm" id="dd-name">User</p>
+              <p class="text-xs text-[#6b6b6b]" id="dd-email">user@email.com</p>
+            </div>
+            <button class="w-full text-left px-4 py-2 text-sm hover:bg-white/5 flex items-center gap-2 text-[#f0f0f0]">
+              <i class="fa-regular fa-user text-xs"></i> Profile
+            </button>
+            <button class="w-full text-left px-4 py-2 text-sm hover:bg-white/5 flex items-center gap-2 text-[#f0f0f0]">
+              <i class="fa-solid fa-gear text-xs"></i> Settings
+            </button>
+            <button onclick="handleLogout()" class="w-full text-left px-4 py-2 text-sm hover:bg-red-500/10 flex items-center gap-2 text-red-400">
+              <i class="fa-solid fa-right-from-bracket text-xs"></i> Sign out
+            </button>
+          </div>
+        </div>
       </div>
     </div>
 
-    <button onclick="handleForget()" id="btn-forget"
-      class="w-full mt-2 py-3 rounded-xl bg-green-500 hover:bg-green-600 active:scale-[.99]
-             font-syne font-semibold text-sm text-white tracking-wide
-             transition-all hover:shadow-[0_4px_18px_rgba(34,197,94,.35)]
-             flex items-center justify-center gap-2">
-      <span class="lbl"><i class="fa-solid fa-paper-plane mr-1"></i> Send Reset Link</span>
-      <span class="ldg hidden items-center gap-2"><span class="spinner"></span> Sending...</span>
-    </button>
+    <div class="px-8 py-6">
 
-    <div class="flex items-center gap-3 my-4">
-      <div class="flex-1 h-px bg-[#2a2a2a] [.light_&]:bg-[#e2e6ea]"></div>
-      <span class="text-xs text-[#6b6b6b]">or</span>
-      <div class="flex-1 h-px bg-[#2a2a2a] [.light_&]:bg-[#e2e6ea]"></div>
-    </div>
-
-    <button onclick="handleGoogle()"
-      class="w-full py-3 rounded-xl border flex items-center justify-center gap-2.5
-             font-dm font-medium text-sm transition-all duration-200
-             bg-[#1e1e1e] border-[#2a2a2a] text-[#f0f0f0] hover:bg-[#262626]
-             [.light_&]:bg-[#f0f2f5] [.light_&]:border-[#e2e6ea] [.light_&]:text-[#0d0d0d] [.light_&]:hover:bg-[#e6eaee]">
-      <svg width="17" height="17" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
-      Sign in with Google
-    </button>
-
-    <p class="text-center mt-5 text-sm text-[#6b6b6b]">
-      <a onclick="showPage('page-signup')" class="text-green-500 cursor-pointer hover:underline">Sign up</a>
-      &nbsp;·&nbsp;
-      <a onclick="showPage('page-signin')" class="text-green-500 cursor-pointer hover:underline">Sign in</a>
-    </p>
-  </div>
-</div>
-
-<div class="page w-full max-w-[420px] relative z-10" id="page-reset">
-  <div class="card-glow relative rounded-2xl border p-9
-               bg-[#161616] border-[#2a2a2a] shadow-[0_8px_40px_rgba(0,0,0,.6)]
-               [.light_&]:bg-white [.light_&]:border-[#e2e6ea] [.light_&]:shadow-[0_4px_24px_rgba(0,0,0,.10)]">
-
-    <button onclick="showPage('page-signin')"
-      class="inline-flex items-center gap-2 text-sm text-[#6b6b6b] hover:text-[#f0f0f0] [.light_&]:hover:text-[#0d0d0d] transition mb-6 cursor-pointer bg-none border-none">
-      <i class="fa-solid fa-arrow-left text-xs"></i> Back to Sign In
-    </button>
-
-    <div class="flex items-center gap-2.5 mb-6">
-      <div class="w-9 h-9 rounded-xl bg-green-500 flex items-center justify-center">
-        <i class="fa-solid fa-music text-white text-sm"></i>
+      <div class="welcome-banner rounded-2xl p-7 mb-6 flex items-center justify-between">
+        <div class="relative z-10">
+          <h1 class="font-syne font-bold text-3xl text-white mb-1">Hello, <span id="banner-name">User</span>!</h1>
+          <p class="text-white/70 text-sm">Welcome back to Myfile</p>
+        </div>
+        <div class="flex items-center gap-4 relative z-10">
+          <div class="hidden md:flex items-center justify-center w-28 h-20 opacity-80">
+            <svg viewBox="0 0 120 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="10" y="15" width="65" height="50" rx="5" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"/>
+              <rect x="17" y="23" width="50" height="6" rx="2" fill="rgba(255,255,255,0.4)"/>
+              <rect x="17" y="33" width="35" height="4" rx="2" fill="rgba(255,255,255,0.25)"/>
+              <rect x="17" y="41" width="42" height="4" rx="2" fill="rgba(255,255,255,0.25)"/>
+              <circle cx="90" cy="30" r="18" fill="rgba(255,255,255,0.1)" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"/>
+              <path d="M82 30 L88 36 L98 24" stroke="rgba(255,255,255,0.7)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="50" cy="75" r="8" fill="rgba(255,255,255,0.15)"/>
+              <path d="M46 75 L49 78 L54 72" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="flex items-center gap-2 bg-white/10 backdrop-blur rounded-xl px-3 py-2">
+            <div class="avatar-circle w-8 h-8 text-xs" id="banner-avatar" style="width:32px;height:32px;font-size:13px;">U</div>
+            <div>
+              <p class="text-white font-syne font-semibold text-xs leading-tight" id="banner-username">User</p>
+              <p class="text-white/60 text-[10px]">Member</p>
+            </div>
+          </div>
+        </div>
       </div>
-      <span class="font-syne font-bold text-lg">Melodix</span>
-    </div>
 
-    <h2 class="font-syne font-bold text-2xl mb-1">Reset your password</h2>
-    <p class="text-sm text-[#6b6b6b] mb-6 leading-relaxed">Enter your new password. Make sure it's at least 8 characters long.</p>
+      <div class="max-w-3xl">
 
-    <div class="mb-4">
-      <label class="block text-[11px] uppercase tracking-wide text-[#6b6b6b] mb-1.5 font-medium">New Password</label>
-      <div class="relative">
-        <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6b6b6b] text-sm pointer-events-none"></i>
-        <input id="rp-pass" type="password" placeholder="New password"
-          class="w-full bg-[#111] border border-[#2a2a2a] rounded-xl py-3 pl-10 pr-10
-                 text-sm text-[#f0f0f0] placeholder-[#3a3a3a] outline-none
-                 focus:border-green-500/50 focus:ring-2 focus:ring-green-500/10
-                 transition [.light_&]:bg-[#f8f9fa] [.light_&]:border-[#e2e6ea] [.light_&]:text-[#0d0d0d] [.light_&]:placeholder-[#c0c8d0]">
-        <button onclick="togglePass('rp-pass',this)" type="button"
-          class="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#6b6b6b] hover:text-[#f0f0f0] transition text-sm">
-          <i class="fa-regular fa-eye"></i>
-        </button>
-      </div>
-      <div id="e-rp-pass" class="hidden mt-1.5 flex items-center gap-1.5 text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2">
-        <i class="fa-solid fa-circle-exclamation text-[10px]"></i> Password must be at least 8 characters
-      </div>
-    </div>
+        <section class="mb-8">
+          <h3 class="font-syne font-semibold text-base mb-3">About our website</h3>
+          <p class="text-sm leading-relaxed mb-3" style="color:#9b9b9b;">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+          <p class="text-sm leading-relaxed" style="color:#9b9b9b;">Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
 
-    <div class="mb-5">
-      <label class="block text-[11px] uppercase tracking-wide text-[#6b6b6b] mb-1.5 font-medium">Confirm Password</label>
-      <div class="relative">
-        <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6b6b6b] text-sm pointer-events-none"></i>
-        <input id="rp-conf" type="password" placeholder="Re-enter password"
-          class="w-full bg-[#111] border border-[#2a2a2a] rounded-xl py-3 pl-10 pr-10
-                 text-sm text-[#f0f0f0] placeholder-[#3a3a3a] outline-none
-                 focus:border-green-500/50 focus:ring-2 focus:ring-green-500/10
-                 transition [.light_&]:bg-[#f8f9fa] [.light_&]:border-[#e2e6ea] [.light_&]:text-[#0d0d0d] [.light_&]:placeholder-[#c0c8d0]">
-        <button onclick="togglePass('rp-conf',this)" type="button"
-          class="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#6b6b6b] hover:text-[#f0f0f0] transition text-sm">
-          <i class="fa-regular fa-eye"></i>
-        </button>
-      </div>
-      <div id="e-rp-conf" class="hidden mt-1.5 flex items-center gap-1.5 text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2">
-        <i class="fa-solid fa-circle-exclamation text-[10px]"></i> <span id="rp-conf-msg">Passwords do not match</span>
+          <div class="flex items-center gap-3 mt-5">
+            <div class="social-icon" style="background:rgba(29,161,242,0.12);">
+              <i class="fa-brands fa-twitter text-[#1da1f2] text-sm"></i>
+            </div>
+            <div class="social-icon" style="background:rgba(255,0,0,0.10);">
+              <i class="fa-brands fa-youtube text-red-500 text-sm"></i>
+            </div>
+            <div class="social-icon" style="background:rgba(131,58,180,0.12);">
+              <i class="fa-brands fa-instagram text-purple-400 text-sm"></i>
+            </div>
+            <div class="social-icon" style="background:rgba(34,197,94,0.12);">
+              <i class="fa-brands fa-spotify text-green-500 text-sm"></i>
+            </div>
+            <span class="text-xs text-[#6b6b6b] ml-1">Twitter</span>
+          </div>
+        </section>
+
+        <section class="mb-8">
+          <h3 class="font-syne font-semibold text-base mb-3">Terms and conditions</h3>
+          <p class="text-sm leading-relaxed mb-3" style="color:#9b9b9b;">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+          <a href="#" class="text-green-500 text-xs hover:underline">Click to see the full terms and conditions</a>
+        </section>
+
+        <section class="mb-8">
+          <h3 class="font-syne font-semibold text-base mb-3">Privacy and policy of website</h3>
+          <p class="text-sm leading-relaxed mb-3" style="color:#9b9b9b;">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident.</p>
+          <p class="text-sm leading-relaxed mb-3" style="color:#9b9b9b;">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+          <a href="#" class="text-green-500 text-xs hover:underline">Click to see the full privacy and policy</a>
+        </section>
+
       </div>
     </div>
-
-    <button onclick="handleReset()" id="btn-reset"
-      class="w-full py-3 rounded-xl bg-green-500 hover:bg-green-600 active:scale-[.99]
-             font-syne font-semibold text-sm text-white tracking-wide
-             transition-all hover:shadow-[0_4px_18px_rgba(34,197,94,.35)]
-             flex items-center justify-center gap-2">
-      <span class="lbl"><i class="fa-solid fa-key mr-1"></i> Update Password</span>
-      <span class="ldg hidden items-center gap-2"><span class="spinner"></span> Saving...</span>
-    </button>
-
-    <div class="flex items-center gap-3 my-4">
-      <div class="flex-1 h-px bg-[#2a2a2a] [.light_&]:bg-[#e2e6ea]"></div>
-      <span class="text-xs text-[#6b6b6b]">or</span>
-      <div class="flex-1 h-px bg-[#2a2a2a] [.light_&]:bg-[#e2e6ea]"></div>
-    </div>
-
-    <button onclick="handleGoogle()"
-      class="w-full py-3 rounded-xl border flex items-center justify-center gap-2.5
-             font-dm font-medium text-sm transition-all duration-200
-             bg-[#1e1e1e] border-[#2a2a2a] text-[#f0f0f0] hover:bg-[#262626]
-             [.light_&]:bg-[#f0f2f5] [.light_&]:border-[#e2e6ea] [.light_&]:text-[#0d0d0d] [.light_&]:hover:bg-[#e6eaee]">
-      <svg width="17" height="17" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
-      Sign in with Google
-    </button>
-
-    <p class="text-center mt-5 text-sm text-[#6b6b6b]">
-      <a onclick="showPage('page-signup')" class="text-green-500 cursor-pointer hover:underline">Sign up</a>
-     
-      <a onclick="showPage('page-signin')" class="text-green-500 cursor-pointer hover:underline">Sign in</a>
-    </p>
-  </div>
+  </main>
 </div>
 
 <div id="toast" class="toast-wrap fixed bottom-6 left-1/2 z-[9999]
@@ -525,6 +723,7 @@
   <i id="toast-icon" class="fa-solid fa-circle-check text-green-500"></i>
   <span id="toast-msg"></span>
 </div>
+
 <script src="script.js"></script>
 
 </body>

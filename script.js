@@ -1,25 +1,87 @@
-  const users = [{ email:'test@test.com', password:'password123', name:'Test User' }];
+const users = [{ email:'test@test.com', password:'password123', name:'Test User' }];
   let pendingUser = null;
+  let currentUser = null;
+  let isDark = true;
+
+  window.addEventListener('load', () => {
+    const saved = localStorage.getItem('melodix_user');
+    if (saved) {
+      try {
+        currentUser = JSON.parse(saved);
+        openDashboard(currentUser);
+      } catch(e) {}
+    }
+    const savedTheme = localStorage.getItem('melodix_theme');
+    if (savedTheme === 'light') {
+      isDark = false;
+      applyTheme();
+    }
+  });
+
+  function applyTheme() {
+    const body = document.documentElement;
+    const authW = document.getElementById('authWrapper');
+    const dashW = document.getElementById('dashboardWrapper');
+    const sidebar = document.getElementById('dashSidebar');
+
+    if (isDark) {
+      body.classList.add('dark');
+      body.classList.remove('light');
+      if (authW) { authW.classList.remove('light'); }
+      if (dashW) { dashW.classList.remove('light'); dashW.classList.add('dark'); }
+      document.getElementById('themeIcon').className = 'fa-solid fa-moon text-base';
+      if (document.getElementById('dashThemeIcon')) {
+        document.getElementById('dashThemeIcon').className = 'fa-solid fa-moon text-sm';
+        document.getElementById('dashThemeBtn').style.cssText = 'background:#1e1e1e;border-color:#2a2a2a;color:#f0f0f0;';
+      }
+    } else {
+      body.classList.remove('dark');
+      body.classList.add('light');
+      if (authW) { authW.classList.add('light'); }
+      if (dashW) { dashW.classList.add('light'); dashW.classList.remove('dark'); }
+      document.getElementById('themeIcon').className = 'fa-solid fa-sun text-base';
+      if (document.getElementById('dashThemeIcon')) {
+        document.getElementById('dashThemeIcon').className = 'fa-solid fa-sun text-sm';
+        document.getElementById('dashThemeBtn').style.cssText = 'background:#e2e6ea;border-color:#d0d5dd;color:#0d0d0d;';
+      }
+    }
+
+    updateDashColors();
+  }
+
+  function updateDashColors() {
+    const sidebar = document.getElementById('dashSidebar');
+    const dropd = document.getElementById('profileDropdown');
+    if (!sidebar) return;
+    if (isDark) {
+      sidebar.style.background = '#161616';
+      sidebar.style.borderColor = '#2a2a2a';
+      sidebar.style.color = '#f0f0f0';
+      if (dropd) { dropd.style.background = '#1e1e1e'; dropd.style.borderColor = '#2a2a2a'; }
+    } else {
+      sidebar.style.background = '#ffffff';
+      sidebar.style.borderColor = '#e2e6ea';
+      sidebar.style.color = '#0d0d0d';
+      if (dropd) { dropd.style.background = '#ffffff'; dropd.style.borderColor = '#e2e6ea'; }
+    }
+  }
 
   function toggleTheme() {
-    const b = document.body;
-    const isDark = b.classList.contains('dark') || !b.classList.contains('light');
-    b.classList.toggle('dark', !isDark);
-    b.classList.toggle('light', isDark);
-    if (isDark) {
-      b.style.background = '#f4f6f9';
-      b.style.color = '#0d0d0d';
-    } else {
-      b.style.background = '#0d0d0d';
-      b.style.color = '#f0f0f0';
-    }
-    document.getElementById('themeIcon').className = isDark ? 'fa-solid fa-moon text-base' : 'fa-solid fa-sun text-base';
+    isDark = !isDark;
+    localStorage.setItem('melodix_theme', isDark ? 'dark' : 'light');
+    applyTheme();
+  }
+
+  function toggleDashTheme() {
+    isDark = !isDark;
+    localStorage.setItem('melodix_theme', isDark ? 'dark' : 'light');
+    applyTheme();
   }
 
   function showPage(id) {
-    document.querySelectorAll('.page').forEach(p => { p.classList.remove('active'); });
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
     const el = document.getElementById(id);
-    el.classList.add('active');
+    if (el) el.classList.add('active');
     clearErrors();
     window.scrollTo(0,0);
   }
@@ -31,7 +93,6 @@
   function showErr(id) { const e=document.getElementById(id); if(e) e.classList.remove('hidden'); }
   function hideErr(id) { const e=document.getElementById(id); if(e) e.classList.add('hidden'); }
 
-  
   function showToast(msg, type='success') {
     const t = document.getElementById('toast');
     const icon = document.getElementById('toast-icon');
@@ -42,8 +103,7 @@
     t.classList.add('show');
     setTimeout(()=>t.classList.remove('show'), 3000);
   }
-
-  function togglePass(id, btn) {
+ function togglePass(id, btn) {
     const inp = document.getElementById(id);
     const isPass = inp.type === 'password';
     inp.type = isPass ? 'text' : 'password';
@@ -54,9 +114,11 @@
 
   function setLoading(id, on) {
     const btn = document.getElementById(id);
+    if (!btn) return;
     btn.classList.toggle('btn-loading', on);
     btn.disabled = on;
   }
+
   function checkStrength(val) {
     const wrap = document.getElementById('strength-wrap');
     if (!val) { wrap.classList.add('hidden'); return; }
@@ -74,8 +136,6 @@
   }
 
   function validEmail(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
-
-
   function handleSignup() {
     clearErrors();
     const name  = document.getElementById('su-name').value.trim();
@@ -118,11 +178,13 @@
         showErr('e-si-pass'); showToast('Incorrect password!','error'); return;
       }
       showToast('Welcome back, ' + user.name + '!');
-      setTimeout(() => showPage('page-verify'), 600);
+      setTimeout(() => {
+        localStorage.setItem('melodix_user', JSON.stringify(user));
+        openDashboard(user);
+      }, 600);
     }, 1300);
   }
-
-  const DEMO_OTP = '123456';
+const DEMO_OTP = '123456';
   function otpMove(inp, idx) {
     inp.value = inp.value.replace(/[^0-9]/g,'');
     document.querySelectorAll('.otp-box').forEach(i=>i.classList.remove('err'));
@@ -146,9 +208,19 @@
       setLoading('btn-verify', false);
       if (code === DEMO_OTP) {
         showErr('ok-otp');
-        if (pendingUser) { users.push(pendingUser); pendingUser=null; }
-        showToast('Email verified! Welcome 🎉');
-        setTimeout(()=>showPage('page-signin'), 1400);
+        if (pendingUser) {
+          users.push(pendingUser);
+          const user = pendingUser;
+          pendingUser = null;
+          showToast('Email verified! Welcome 🎉');
+          setTimeout(() => {
+            localStorage.setItem('melodix_user', JSON.stringify(user));
+            openDashboard(user);
+          }, 1400);
+        } else {
+          showToast('Verified!');
+          setTimeout(()=>showPage('page-signin'), 1400);
+        }
       } else {
         showErr('e-otp');
         boxes.forEach(i=>i.classList.add('err'));
@@ -156,6 +228,7 @@
       }
     }, 1100);
   }
+
   function resendCode() {
     document.querySelectorAll('.otp-box').forEach(i=>{ i.value=''; i.classList.remove('err'); });
     hideErr('e-otp'); hideErr('ok-otp');
@@ -198,4 +271,66 @@
     }, 1200);
   }
 
-  function handleGoogle() { showToast('Google sign-in (demo)'); }
+  function handleGoogle() {
+    const user = { name: 'Google User', email: 'google@demo.com' };
+    showToast('Google sign-in (demo)');
+    setTimeout(() => {
+      localStorage.setItem('melodix_user', JSON.stringify(user));
+      openDashboard(user);
+    }, 800);
+  }
+
+  function openDashboard(user) {
+    currentUser = user;
+    document.getElementById('authWrapper').style.display = 'none';
+    const dash = document.getElementById('dashboardWrapper');
+    dash.style.display = 'flex';
+    dash.classList.add('active');
+
+    const firstName = user.name.split(' ')[0];
+    const initials = user.name.split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2);
+document.getElementById('banner-name').textContent = firstName;
+    document.getElementById('banner-username').textContent = user.name;
+    document.getElementById('banner-avatar').textContent = initials;
+    document.getElementById('dash-avatar').textContent = initials;
+    document.getElementById('dash-username').textContent = firstName;
+    document.getElementById('dd-name').textContent = user.name;
+    document.getElementById('dd-email').textContent = user.email || '';
+
+    applyTheme();
+  }
+
+  function handleLogout() {
+    localStorage.removeItem('melodix_user');
+    currentUser = null;
+    document.getElementById('dashboardWrapper').style.display = 'none';
+    document.getElementById('dashboardWrapper').classList.remove('active');
+    document.getElementById('authWrapper').style.display = '';
+    showPage('page-signin');
+    showToast('Signed out successfully');
+  }
+
+  function setNav(id) {
+    document.querySelectorAll('[id^="nav-"]').forEach(btn => {
+      btn.classList.remove('active-nav');
+      btn.style.color = '#6b6b6b';
+    });
+    const btn = document.getElementById('nav-' + id);
+    if (btn) {
+      btn.classList.add('active-nav');
+      btn.style.color = '';
+    }
+    document.getElementById('current-page-label').textContent = id;
+  }
+
+  function toggleProfileDropdown() {
+    const dd = document.getElementById('profileDropdown');
+    dd.classList.toggle('open');
+  }
+
+  document.addEventListener('click', function(e) {
+    const dd = document.getElementById('profileDropdown');
+    if (dd && !dd.contains(e.target) && !e.target.closest('[onclick="toggleProfileDropdown()"]')) {
+      dd.classList.remove('open');
+    }
+  });
